@@ -777,11 +777,33 @@ const renderAdminLogin = () => {
 };
 
 const renderAdmin = () => {
-  return `<div class="panel">
+  return `
+  <div class="panel">
     <h2>Admin Dashboard</h2>
-    <p>Use the API directly (not implemented in this UI yet).</p>
-  </div>`;
+
+    <button onclick="loadProducts()">View Products</button>
+    <button onclick="addProduct()">Add Product</button>
+
+    <div id="admin-content"></div>
+  </div>
+  `;
 };
+async function loadProducts() {
+  const res = await fetch('http://localhost:5000/api/products');
+  const data = await res.json();
+
+  document.getElementById('admin-content').innerHTML =
+    data.items.map(p => `
+      <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+        <h4>${p.name}</h4>
+        <p>₹${p.price}</p>
+      </div>
+    `).join('');
+}
+
+function addProduct() {
+  alert("Add product feature coming next");
+}
 
 // --- Page logic ---
 
@@ -853,11 +875,12 @@ const mountAdminLogin = () => {
           body: JSON.stringify({ username, password }),
         });
 
-        setSession(res.token, res.admin, true);
-        // Directly redirect to admin dashboard without any intermediate pages
-        setTimeout(() => {
-          window.location.href = '/admin-index.html';
-        }, 100);
+       setSession(res.token, res.admin, true);
+state.isAdmin = true;
+state.isAdmin = true;
+state.currentModule = 'stationery';
+state.currentPage = 'home';
+render();
       } catch (err) {
         console.error('Admin login error:', err);
         showAlert(err.message, 'error');
@@ -948,7 +971,7 @@ const loadStationery = async () => {
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML = `
-        <img src="${product.image || 'https://via.placeholder.com/280x140?text=Stationery'}" alt="${product.name}" />
+        <img src="http://localhost:5000${product.image}" alt="${product.name}" /> 
         <h3>${product.name}</h3>
         <div class="meta">
           <span>${product.category || 'Stationery'}</span>
@@ -1226,7 +1249,7 @@ const loadStationeryHome = async () => {
       const card = document.createElement('div');
       card.className = 'product-card';
       card.innerHTML = `
-        <img src="${product.image || '/placeholder.jpg'}" alt="${product.name}" />
+        <img src="http://localhost:5000${product.image}" alt="${product.name}" />
         <h3>${product.name}</h3>
         <p class="price">₹${product.price}</p>
         <p class="stock">Stock: ${product.stock}</p>
@@ -1280,7 +1303,7 @@ const loadStationeryShop = async () => {
         const card = document.createElement('div');
         card.className = 'product-card';
         card.innerHTML = `
-          <img src="${product.image || '/placeholder.jpg'}" alt="${product.name}" />
+          <img src="http://localhost:5000${product.image}" alt="${product.name}" />
           <h3>${product.name}</h3>
           <p class="category">${product.category}</p>
           <p class="price">₹${product.price}</p>
@@ -1652,11 +1675,12 @@ const renderApp = async () => {
     return;
   }
 
-  if (state.currentPage === 'modules') {
-    document.getElementById('app').innerHTML = renderModuleSelection();
-    mountModuleSelection();
-    return;
-  }
+
+if (state.currentPage === 'modules') {
+  document.getElementById('app').innerHTML = renderModuleSelection();
+  mountModuleSelection();
+  return;
+}
 
   document.getElementById('app').innerHTML = await renderDashboard();
   mountShell();
